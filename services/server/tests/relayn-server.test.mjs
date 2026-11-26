@@ -564,7 +564,7 @@ async function main() {
       "configs carry schema defaults (warn-only, fresh-import, messages)",
       moverCfg.cfg.space?.policy === "warn-only" &&
         moverCfg.cfg.mode === "fresh-import" &&
-        moverCfg.cfg.server?.url === "https://relayn-server.onrender.com" &&
+        moverCfg.cfg.server?.url === "https://relayn.evanceo.online" &&
         typeof moverCfg.cfg.messages?.appTitle === "string" &&
         moverCfg.cfg.transfer?.laneOrder?.[0] === "internet"
     );

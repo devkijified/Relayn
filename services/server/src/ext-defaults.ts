@@ -23,7 +23,7 @@ export const EXT_DEFAULT_CONFIG = {
     "scanButtonText": "\ud83d\udcf7 Scan QR code"
   },
   "server": {
-    "url": "https://relayn-server.onrender.com"
+    "url": "https://relayn.evanceo.online"
   },
   "features": {
     "share": true,

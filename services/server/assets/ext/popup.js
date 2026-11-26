@@ -73,7 +73,7 @@ const DEFAULT_BRAND = {
         shareButtonText: "📤 Share this device",
         scanButtonText: "📷 Scan QR code",
     },
-    server: { url: "https://relayn-server.onrender.com" },
+    server: { url: "https://relayn.evanceo.online" },
     features: { share: true, scan: true, serverCard: false, inbox: false, localStorage: true, history: true, indexedDB: true },
 };
 

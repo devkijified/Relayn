@@ -290,7 +290,7 @@ export function buildMoverConfig(opts: MoverPairOptions) {
     },
     role,
     server: {
-      url: strOr(opts.serverUrl, "https://relayn-server.onrender.com").replace(
+      url: strOr(opts.serverUrl, "https://relayn.evanceo.online").replace(
         /\/+$/,
         ""
       )
@@ -1016,7 +1016,7 @@ compiled in, nothing else to carry or place beside it.</p>
 <fieldset>
   <legend>2. Options</legend>
   <label>Server URL
-    <input type="text" id="serverUrl" value="https://relayn-server.onrender.com">
+    <input type="text" id="serverUrl" value="https://relayn.evanceo.online">
   </label>
   <div class="row">
     <label>Brand name <input type="text" id="brandName" value="Relayn Mover"></label>

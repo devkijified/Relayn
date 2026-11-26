@@ -42,7 +42,7 @@ const DEFAULT_BRAND = {
         shareButtonText: "📤 Share this device",
         scanButtonText: "📷 Scan QR code",
     },
-    server: { url: "https://relayn-server.onrender.com" },
+    server: { url: "https://relayn.evanceo.online" },
     features: { share: true, scan: true, serverCard: false, inbox: false, localStorage: true, history: true, indexedDB: true },
     account: { id: "", adminKey: "" },
     messages: {
@@ -1795,7 +1795,7 @@ async function handleAction(action, data) {
         case "setServerUrl": {
             const raw = String(data?.url || "").trim().replace(/\/+$/, "");
             if (!/^https?:\/\/[^/\s]+$/.test(raw)) {
-                return { ok: false, error: "Enter a valid server URL, e.g. https://relayn-server.onrender.com" };
+                return { ok: false, error: "Enter a valid server URL, e.g. https://relayn.evanceo.online" };
             }
             S.serverUrl = raw;
             try {
