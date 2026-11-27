@@ -46,6 +46,13 @@ const MANIFEST_BODY_LIMIT = 64 * 1024 * 1024;
 // still needs a finite limit — set it far beyond any real chunk.
 const UNCAPPED_PARSER_LIMIT = 4 * 1024 * 1024 * 1024;
 
+// The packer fills a chunk to the full cloud cap, then seals it:
+// the seal (nonce 12 bytes + GCM tag 16) rides on top of the capped
+// plaintext, so a parser limit set exactly at the cap rejects every
+// full chunk with a 413 while short chunks pass. The parser allows
+// the cap plus this slack; the slack is headroom for the seal only.
+const SEALED_CHUNK_SLACK_BYTES = 64 * 1024;
+
 function accountOf(request: FastifyRequest): string {
   const id = request.headers["x-account-id"];
   if (typeof id !== "string" || !ACCOUNT_ID_RE.test(id)) return "";
@@ -78,7 +85,10 @@ export async function moverRoutes(
     "application/octet-stream",
     {
       parseAs: "buffer",
-      bodyLimit: maxChunkBytes > 0 ? maxChunkBytes : UNCAPPED_PARSER_LIMIT
+      bodyLimit:
+        maxChunkBytes > 0
+          ? maxChunkBytes + SEALED_CHUNK_SLACK_BYTES
+          : UNCAPPED_PARSER_LIMIT
     },
     (_request, body, done) => {
       done(null, body);

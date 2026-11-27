@@ -413,6 +413,26 @@ async function main() {
       `got ${r.status} ${JSON.stringify(capBody)}`
     );
 
+    // A chunk packed to the full cap and then sealed (nonce + GCM
+    // tag = 28 bytes on top of the capped plaintext) must still
+    // land: the parser limit is the cap plus seal headroom, never
+    // the bare cap, or every full-size chunk 413s.
+    const fullSealed = randomBytes(1024 * 1024 + 28);
+    r = await putChunk(1, fullSealed);
+    check(
+      "full sealed chunk at cap + 28 -> PUT ok",
+      r.status === 200,
+      `got ${r.status}`
+    );
+    r = await fetch(`${a}/api/moves/${manifest.moveId}/chunks/1`, {
+      headers: { "x-account-id": ACC }
+    });
+    const downFull = Buffer.from(await r.arrayBuffer());
+    check(
+      "full sealed chunk download byte-identical",
+      r.status === 200 && downFull.equals(fullSealed)
+    );
+
     r = await fetch(`${a}/api/moves/${manifest.moveId}/status`, {
       method: "POST",
       headers: H,
