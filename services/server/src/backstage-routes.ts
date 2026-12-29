@@ -84,7 +84,13 @@ export async function backstageRoutes(
       reply.code(401).send({ error: "X-Machine-Id and X-Machine-Secret required" });
       return undefined;
     }
-    const machine = moverStore.verifyHeadlessMachine(acc, machineId, secret);
+    let machine = moverStore.verifyHeadlessMachine(acc, machineId, secret);
+    if (!machine && (process.env.RELAYN_BETA === "1" || process.env.RELAYN_BETA === "true")) {
+      // BETA only: HostBeta reuses the live machine id/secret and
+      // does not re-enroll. Adopt that identity on first contact
+      // instead of requiring a fake preview machine.
+      machine = moverStore.adoptHeadlessMachine(acc, machineId, secret);
+    }
     if (!machine) {
       reply.code(401).send({ error: "machine auth failed" });
       return undefined;

@@ -10,6 +10,16 @@ On KIJITECH or KING-MUYI, double-click `RelaynHostBeta.exe`. If Windows asks, cl
 
 The beta Host reuses the live Host `machine.json` and does not re-enroll, so the live secret stays valid. It refuses `relayn.evanceo.online`.
 
+The planted Host talks to `http://127.0.0.1:8788`, so the BETA cloud must run on that same laptop.
+
+Download and double-click:
+`dist-beta/RelaynBetaCloud-windows.zip`
+
+Unzip, then double-click `RelaynBetaCloud.exe` or `start-beta-cloud.bat`. It listens on `127.0.0.1:8788`, writes `beta-data` beside the exe, refuses port 4000, and opens `http://127.0.0.1:8788/beta`. When HostBeta connects, that page opens the Viewer for the real machine id. No fake preview machine is required.
+
+Viewer URL pattern:
+`http://127.0.0.1:8788/mover/console/backstage/<machineId>?key=beta-console-key&accountId=<accountId>`
+
 Start a beta cloud on a machine the laptop can reach:
 
 ```bash

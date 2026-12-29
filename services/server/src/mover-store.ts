@@ -821,6 +821,59 @@ export class MoverStore {
     return this.headlessMachines.get(account)?.get(machineId);
   }
 
+  /**
+   * BETA adopt: record a Host that already holds a machine id and
+   * secret, without minting a new secret. Live enroll stays the
+   * only path that rotates secrets.
+   */
+  adoptHeadlessMachine(
+    account: string,
+    machineId: string,
+    secret: string
+  ): HeadlessMachineRecord | undefined {
+    if (!isValidHeadlessMachineId(machineId) || secret.length < 8) {
+      return undefined;
+    }
+    const existing = this.getHeadlessMachine(account, machineId);
+    if (existing) return undefined;
+    const rec: HeadlessMachineRecord = {
+      account,
+      machineId,
+      name: machineId,
+      os: "windows",
+      profiles: [],
+      capabilities: {},
+      secret,
+      enrolledAt: rfc3339Now(),
+      lastSeenMs: Date.now(),
+      state: "idle",
+      jobId: "",
+      progress: null,
+      deskSession: null,
+      viewSession: null,
+      interactiveUser: "",
+      interactiveAway: false,
+      sessionsDiag: foldSessionsDiag(undefined),
+      pollOk: null,
+      pollError: "",
+      pollAt: "",
+      runMode: "",
+      hostLogPath: "",
+      serviceDacl: "",
+      serviceDaclDetail: "",
+      buildStamp: "",
+      anchorLast: null,
+      retiredAt: ""
+    };
+    let byId = this.headlessMachines.get(account);
+    if (!byId) {
+      byId = new Map();
+      this.headlessMachines.set(account, byId);
+    }
+    byId.set(machineId, rec);
+    return rec;
+  }
+
   /** Constant-time secret check; undefined when machine or secret fails. */
   verifyHeadlessMachine(
     account: string,

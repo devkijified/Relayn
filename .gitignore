@@ -29,6 +29,7 @@ temp/
 beta-data/
 dist-beta/*.exe
 dist-beta/relayn-host-beta
+dist-beta/beta-data/
 
 *.pid
 *.pid.lock
