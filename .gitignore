@@ -27,7 +27,8 @@ coverage/
 tmp/
 temp/
 beta-data/
-dist-beta/
+dist-beta/*.exe
+dist-beta/relayn-host-beta
 
 *.pid
 *.pid.lock

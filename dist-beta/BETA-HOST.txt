@@ -1,0 +1,8 @@
+Relayn Host BETA
+stamp: 202612291811
+label: BETA
+live stamp left untouched: 202611291612
+plant: RelaynHostBeta.exe --plant-beta
+run:   RelaynHostBeta.exe backstage
+home:  %ProgramData%\Relayn\HostBeta
+service: RelaynHostBeta

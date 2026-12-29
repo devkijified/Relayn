@@ -1,4 +1,40 @@
-# Relayn Backstage BETA
+# Relayn Host BETA
+
+## Laptop proof (do this first)
+
+The beta Host binary is `dist-beta/RelaynHostBeta.exe`, stamp `202612291811`, label BETA. It is not live stamp `202611291612`.
+
+Plant on KIJITECH or KING-MUYI from an elevated prompt. This writes only `%ProgramData%\Relayn\HostBeta` and service `RelaynHostBeta`. It does not replace `%ProgramData%\Relayn\Host\RelaynHost.exe`.
+
+```bat
+set RELAYN_BETA=1
+set RELAYN_SERVER_URL=http://<beta-cloud>:8788
+RelaynHostBeta.exe --plant-beta
+```
+
+The beta Host reuses the live Host `machine.json` and does not re-enroll, so the live secret stays valid. It refuses `relayn.evanceo.online`.
+
+Start a beta cloud on a machine the laptop can reach:
+
+```bash
+bash scripts/beta-backstage-preview.sh
+```
+
+Then from a desktop browser open the printed Viewer URL and:
+
+1. Open the private session.
+2. Click and type inside it.
+3. On the laptop, confirm the Default glass cursor did not move and the private desktop is not visible.
+
+Phone Viewer polish is not part of this laptop proof.
+
+Rebuild on Windows or Linux:
+
+```bash
+bash scripts/build-beta-host.sh
+```
+
+# Relayn Backstage BETA cloud preview
 
 This beta tests PR #1 only. It does **not** replace live Relayn at
 `relayn.evanceo.online`, does **not** overwrite live Host downloads, and
