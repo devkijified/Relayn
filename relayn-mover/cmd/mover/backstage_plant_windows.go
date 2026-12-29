@@ -4,12 +4,13 @@ package main
 
 // Side-by-side BETA plant. It never writes
 // %ProgramData%\Relayn\Host\RelaynHost.exe and never touches the
-// live RelaynMover / Relayn Host service.
+// live Relayn Host service.
 
 import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 	"unsafe"
 )
 
@@ -38,6 +39,10 @@ func runBetaPlantSilent() int {
 		return 1
 	}
 	dst := filepath.Join(home, betaExeName)
+	if err := stopBetaServiceIfRunning(); err != nil {
+		logBetaPlant("could not stop the BETA service before replacing it: %v", err)
+		return 1
+	}
 	raw, err := os.ReadFile(exe)
 	if err != nil {
 		logBetaPlant("cannot read this exe: %v", err)
@@ -53,6 +58,30 @@ func runBetaPlantSilent() int {
 	}
 	logBetaPlant("BETA Host planted at %s; live Host path was not touched", dst)
 	return 0
+}
+
+func stopBetaServiceIfRunning() error {
+	scm, _, err := procOpenSCManagerW.Call(0, 0, scManagerAllAccess)
+	if scm == 0 {
+		return fmt.Errorf("OpenSCManager: %v", err)
+	}
+	defer procCloseServiceHandle.Call(scm)
+	svc, _, _ := procOpenServiceW.Call(scm, uintptr(unsafe.Pointer(utf16(betaServiceName))), serviceAllAccess)
+	if svc == 0 {
+		return nil
+	}
+	defer procCloseServiceHandle.Call(svc)
+	var st serviceStatus
+	procControlService.Call(svc, serviceControlStop, uintptr(unsafe.Pointer(&st)))
+	deadline := time.Now().Add(8 * time.Second)
+	for time.Now().Before(deadline) {
+		procQueryServiceStatus.Call(svc, uintptr(unsafe.Pointer(&st)))
+		if st.CurrentState == serviceStopped {
+			return nil
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	return nil
 }
 
 func installBetaService(exePath string) error {
@@ -79,7 +108,10 @@ func installBetaService(exePath string) error {
 		}
 	}
 	defer procCloseServiceHandle.Call(svc)
-	procStartServiceW.Call(svc, 0, 0)
+	if r, _, callErr := procStartServiceW.Call(svc, 0, 0); r == 0 {
+		// Already running is fine after a re-plant of the same build.
+		_ = callErr
+	}
 	return nil
 }
 

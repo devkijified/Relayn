@@ -1,11 +1,10 @@
 Relayn Host BETA
 role: host
-stamp: 202612291910
+stamp: 202612291930
 label: BETA
 live stamp left untouched: 202611291612
-plant: RelaynHostBeta.exe --plant-beta
-run:   double-click or RelaynHostBeta.exe backstage
+plant: double-click RelaynHostBeta.exe
 home:  %ProgramData%\Relayn\HostBeta
 service: RelaynHostBeta
 
-If you see Relayn Mover UI, you have the wrong binary — discard it.
+If you see Relayn Mover UI, or you are asked to run plant commands, you have the wrong build — discard it.

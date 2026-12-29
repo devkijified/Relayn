@@ -4,7 +4,7 @@
 # -tags hostbuild and appends a role=host overlay.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-STAMP="${BETA_HOST_STAMP:-202612291910}"
+STAMP="${BETA_HOST_STAMP:-202612291930}"
 OUT="$ROOT/dist-beta"
 mkdir -p "$OUT"
 cd "$ROOT/relayn-mover"
@@ -39,11 +39,10 @@ role: host
 stamp: ${STAMP}
 label: BETA
 live stamp left untouched: 202611291612
-plant: RelaynHostBeta.exe --plant-beta
-run:   double-click or RelaynHostBeta.exe backstage
+plant: double-click RelaynHostBeta.exe
 home:  %ProgramData%\\Relayn\\HostBeta
 service: RelaynHostBeta
 
-If you see Relayn Mover UI, you have the wrong binary — discard it.
+If you see Relayn Mover UI, or you are asked to run plant commands, you have the wrong build — discard it.
 EOF
 echo "Wrote $OUT/RelaynHostBeta.exe role=host stamp ${STAMP}"

@@ -54,7 +54,9 @@ func main() {
 		os.Exit(runBackstageService(cfg))
 	}
 	if len(os.Args) > 1 && (os.Args[1] == "--plant-beta" || os.Args[1] == "plant-beta") {
-		os.Exit(runBetaPlantSilent())
+		cfg := loadHeadlessConfig(nil)
+		code, _ := platformBetaSelfPlant(cfg)
+		os.Exit(code)
 	}
 	if betaHostBuild && len(os.Args) > 1 {
 		if _, ok := plantArgKind(os.Args[1]); ok {

@@ -44,6 +44,30 @@ func TestBetaHostBuildBakesHostRole(t *testing.T) {
 	}
 }
 
+func TestBetaDoubleClickPlantsHostBeta(t *testing.T) {
+	bare, err := os.ReadFile("backstage_bare.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(bare), "platformBetaSelfPlant") {
+		t.Fatal("double-click must plant the BETA Host service")
+	}
+	elev, err := os.ReadFile("backstage_elevate_windows.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(elev), "runas") {
+		t.Fatal("unelevated double-click must use the one Windows Allow prompt")
+	}
+	plant, err := os.ReadFile("backstage_selfplant_windows.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(plant), "platformSelfPlant") {
+		t.Fatal("BETA double-click must not call the live Host self-plant")
+	}
+}
+
 func TestBackstagePlantDoesNotNameLiveHostPath(t *testing.T) {
 	src, err := os.ReadFile("backstage_plant_windows.go")
 	if err != nil {

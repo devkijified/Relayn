@@ -2,19 +2,11 @@
 
 ## Laptop proof (do this first)
 
-The beta Host binary is `dist-beta/RelaynHostBeta.exe`, role `host`, stamp `202612291910`, label BETA. It is not live stamp `202611291612`.
+The beta Host binary is `dist-beta/RelaynHostBeta.exe`, role `host`, stamp `202612291930`, label BETA. It is not live stamp `202611291612`.
 
-If you see Relayn Mover UI, you have the wrong binary — discard it.
+Double-click only. If you see Relayn Mover UI, or you are asked to run plant commands, you have the wrong build — discard it.
 
-A Host build has no Selection / Progress window. Double-click plants the BETA service when elevated, or runs the silent backstage loop.
-
-Plant on KIJITECH or KING-MUYI from an elevated prompt. This writes only `%ProgramData%\Relayn\HostBeta` and service `RelaynHostBeta`. It does not replace `%ProgramData%\Relayn\Host\RelaynHost.exe`.
-
-```bat
-set RELAYN_BETA=1
-set RELAYN_SERVER_URL=http://<beta-cloud>:8788
-RelaynHostBeta.exe --plant-beta
-```
+On KIJITECH or KING-MUYI, double-click `RelaynHostBeta.exe`. If Windows asks, click Allow once. The binary plants itself as service `RelaynHostBeta` at `%ProgramData%\Relayn\HostBeta\RelaynHostBeta.exe` and exits. It does not open Mover UI. It does not replace `%ProgramData%\Relayn\Host\RelaynHost.exe`. `--plant-silent` is refused on this BETA binary.
 
 The beta Host reuses the live Host `machine.json` and does not re-enroll, so the live secret stays valid. It refuses `relayn.evanceo.online`.
 

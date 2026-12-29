@@ -40,7 +40,7 @@ func applyBackstageBetaConfig(cfg config.Config) config.Config {
 		cfg.Server.URL = "http://127.0.0.1:8788"
 	}
 	if betaRefusesLive(cfg.Server.URL) {
-		log.Printf("BETA Host refuses the live cloud %s; set RELAYN_SERVER_URL to the beta server", cfg.Server.URL)
+		log.Printf("BETA Host refuses the live cloud %s", cfg.Server.URL)
 		os.Exit(1)
 	}
 	return cfg
