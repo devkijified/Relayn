@@ -22,6 +22,8 @@ import "dotenv/config";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 
+import { backstageRoutes } from "./backstage-routes.js";
+import { BackstageStore } from "./backstage-store.js";
 import { backupRoutes } from "./backup-routes.js";
 import { BackupStore } from "./backup-store.js";
 import { config } from "./config.js";
@@ -143,6 +145,16 @@ await app.register(partitionRoutes, {
 // signed by the console (see mover-console.ts) and verified by the
 // engine; the cloud only ever carries commands and results.
 await app.register(headlessRoutes, { moverStore, licenseStore });
+
+// Backstage control lane: private-session remote control. Separate
+// command queue from desk-*, view-*, files and harvest. Does not
+// deploy itself; production ship still needs the owner's stamp.
+const backstageStore = new BackstageStore(moverStore);
+await app.register(backstageRoutes, {
+  moverStore,
+  backstageStore,
+  licenseStore
+});
 
 // Relayn owner console: product tabs (EXT, MOVER, ADMIN), pair
 // creation, config / ready-build downloads and the license registry.

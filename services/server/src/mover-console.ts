@@ -1770,6 +1770,19 @@ compiled in, nothing else to carry or place beside it.</p>
         });
         div.appendChild(openBtn);
       }
+      if (m.online) {
+        var backstageBtn = document.createElement("button");
+        backstageBtn.type = "button";
+        backstageBtn.className = "small";
+        backstageBtn.style.marginLeft = "0.5rem";
+        backstageBtn.textContent = "Open backstage";
+        backstageBtn.addEventListener("click", function () {
+          location.href = "/mover/console/backstage/" + encodeURIComponent(m.machineId) +
+            "?key=" + encodeURIComponent(key) +
+            "&accountId=" + encodeURIComponent(accountId());
+        });
+        div.appendChild(backstageBtn);
+      }
       if (m.online && caps2.viewScreen) {
         var viewBtn = document.createElement("button");
         viewBtn.type = "button";
@@ -2779,6 +2792,19 @@ compiled in, nothing else to carry or place beside it.</p>
             "&accountId=" + encodeURIComponent(accountId());
         });
         slot.appendChild(openBtn);
+      }
+      if (m.online) {
+        var backstageBtn = document.createElement("button");
+        backstageBtn.type = "button";
+        backstageBtn.className = "small";
+        backstageBtn.style.marginLeft = "0.5rem";
+        backstageBtn.textContent = "Open backstage";
+        backstageBtn.addEventListener("click", function () {
+          location.href = "/mover/console/backstage/" + encodeURIComponent(m.machineId) +
+            "?key=" + encodeURIComponent(key) +
+            "&accountId=" + encodeURIComponent(accountId());
+        });
+        slot.appendChild(backstageBtn);
       }
       if (m.online && caps.viewScreen) {
         var viewBtn = document.createElement("button");
