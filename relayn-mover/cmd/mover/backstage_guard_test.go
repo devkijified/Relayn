@@ -42,6 +42,22 @@ func TestBetaHostBuildBakesHostRole(t *testing.T) {
 	if !strings.Contains(string(mainSrc), "runBetaHostBare") {
 		t.Fatal("BETA Host bare run must take the silent Host path, not the Mover UI")
 	}
+	hostSrc, err := os.ReadFile("backstage_host.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(hostSrc), "https://relayn-beta.evanceo.online") {
+		t.Fatal("BETA Host must bake the remote beta cloud URL")
+	}
+	if strings.Contains(string(hostSrc), "http://127.0.0.1:8788") {
+		t.Fatal("BETA Host must not default to a same-laptop cloud")
+	}
+	if betaRefusesLive("https://relayn-beta.evanceo.online") {
+		t.Fatal("remote beta cloud must be allowed")
+	}
+	if !betaRefusesLive("https://relayn.evanceo.online") {
+		t.Fatal("live cloud must stay refused")
+	}
 }
 
 func TestBetaDoubleClickPlantsHostBeta(t *testing.T) {

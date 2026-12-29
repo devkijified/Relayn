@@ -2,23 +2,23 @@
 
 ## Laptop proof (do this first)
 
-The beta Host binary is `dist-beta/RelaynHostBeta.exe`, role `host`, stamp `202612291930`, label BETA. It is not live stamp `202611291612`.
+The beta Host binary is `dist-beta/RelaynHostBeta.exe`, role `host`, stamp `202612292010`, label BETA. It is not live stamp `202611291612`.
+
+KING-MUYI runs only the Host. The BETA cloud is remote at `https://relayn-beta.evanceo.online`. The laptop does not need `127.0.0.1:8788`.
 
 Double-click only. If you see Relayn Mover UI, or you are asked to run plant commands, you have the wrong build — discard it.
 
 On KIJITECH or KING-MUYI, double-click `RelaynHostBeta.exe`. If Windows asks, click Allow once. The binary plants itself as service `RelaynHostBeta` at `%ProgramData%\Relayn\HostBeta\RelaynHostBeta.exe` and exits. It does not open Mover UI. It does not replace `%ProgramData%\Relayn\Host\RelaynHost.exe`. `--plant-silent` is refused on this BETA binary.
 
-The beta Host reuses the live Host `machine.json` and does not re-enroll, so the live secret stays valid. It refuses `relayn.evanceo.online`.
+The beta Host reuses the live Host `machine.json` and does not re-enroll, so the live secret stays valid. It refuses `relayn.evanceo.online`. Its baked server URL is `https://relayn-beta.evanceo.online`.
 
-The planted Host talks to `http://127.0.0.1:8788`, so the BETA cloud must run on that same laptop.
+Double-click the new `RelaynHostBeta.exe` once more if an earlier HostBeta is already planted. That replaces only the HostBeta service. Live Host stays untouched.
 
-Download and double-click:
-`dist-beta/RelaynBetaCloud-windows.zip`
+Open the Viewer from any browser:
+`https://relayn-beta.evanceo.online/beta`
 
-Unzip, then double-click `RelaynBetaCloud.exe` or `start-beta-cloud.bat`. It listens on `127.0.0.1:8788`, writes `beta-data` beside the exe, refuses port 4000, and opens `http://127.0.0.1:8788/beta`. When HostBeta connects, that page opens the Viewer for the real machine id. No fake preview machine is required.
-
-Viewer URL pattern:
-`http://127.0.0.1:8788/mover/console/backstage/<machineId>?key=beta-console-key&accountId=<accountId>`
+When HostBeta is connected, that page opens:
+`https://relayn-beta.evanceo.online/mover/console/backstage/<machineId>?key=<consoleKey>&accountId=<accountId>`
 
 Start a beta cloud on a machine the laptop can reach:
 

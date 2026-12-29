@@ -196,6 +196,22 @@ app.get("/health", async () => {
 
 // Owner-facing beta landing. No secrets. This process is never the
 // live relayn.evanceo.online deploy; RELAYN_BETA only labels it.
+app.get("/beta/status", async () => {
+  const helpers = betaMode ? backstageStore.listOnlineHelpers() : [];
+  const key = process.env.MOVER_CONSOLE_KEY ?? "";
+  const first = helpers[0];
+  return {
+    beta: betaMode,
+    connected: helpers.length > 0,
+    machineId: first?.machineId ?? null,
+    accountId: first?.account ?? null,
+    viewerUrl:
+      first && key
+        ? `/mover/console/backstage/${encodeURIComponent(first.machineId)}?key=${encodeURIComponent(key)}&accountId=${encodeURIComponent(first.account)}`
+        : null
+  };
+});
+
 app.get("/beta", async (_request, reply) => {
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -208,8 +224,16 @@ app.get("/beta", async (_request, reply) => {
 <body>
 <h1>Relayn Backstage BETA</h1>
 <p>This instance is a beta test surface. It is not live Relayn and it does not replace Host downloads or stamp 202611291612.</p>
-<p>Open the Viewer at <code>/mover/console/backstage/&lt;machineId&gt;?key=&lt;consoleKey&gt;&amp;accountId=&lt;accountId&gt;</code>.</p>
-<p>The current live Host binary does not poll <code>backstage-*</code>. A private session needs the separate <code>RelaynBackstage</code> helper pointed at <strong>this</strong> beta server, never at relayn.evanceo.online.</p>
+<p id="s">Waiting for the BETA Host to connect.</p>
+<script>
+async function tick(){
+  const r = await fetch("/beta/status");
+  const j = await r.json();
+  if (j.viewerUrl) { location.href = j.viewerUrl; return; }
+  setTimeout(tick, 1000);
+}
+tick();
+</script>
 </body></html>`;
   return reply.header("content-type", "text/html").send(html);
 });

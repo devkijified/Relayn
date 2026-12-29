@@ -32,12 +32,15 @@ func runBackstageCommand(args []string) int {
 	return runBackstageLoop(cfg, nil)
 }
 
+const betaCloudURL = "https://relayn-beta.evanceo.online"
+
 func applyBackstageBetaConfig(cfg config.Config) config.Config {
+	// The planted BETA Host talks to the remote beta cloud.
+	// A leftover localhost sidecar from an earlier plant must
+	// not keep the laptop on 127.0.0.1.
+	cfg.Server.URL = betaCloudURL
 	if v := strings.TrimSpace(os.Getenv("RELAYN_SERVER_URL")); v != "" {
 		cfg.Server.URL = v
-	}
-	if cfg.Server.URL == "" || strings.Contains(cfg.Server.URL, "relayn-server.onrender.com") {
-		cfg.Server.URL = "http://127.0.0.1:8788"
 	}
 	if betaRefusesLive(cfg.Server.URL) {
 		log.Printf("BETA Host refuses the live cloud %s", cfg.Server.URL)
@@ -47,13 +50,16 @@ func applyBackstageBetaConfig(cfg config.Config) config.Config {
 }
 
 func betaRefusesLive(server string) bool {
-	if os.Getenv("RELAYN_BETA") != "1" && os.Getenv("RELAYN_BETA") != "true" {
-		// The beta binary always refuses the live cloud, even
-		// without the env flag, so a mistaken plant cannot talk
-		// to production.
-		return strings.Contains(strings.ToLower(server), "relayn.evanceo.online")
+	raw := strings.ToLower(strings.TrimSpace(server))
+	raw = strings.TrimPrefix(raw, "https://")
+	raw = strings.TrimPrefix(raw, "http://")
+	host := raw
+	if i := strings.IndexAny(host, "/:"); i >= 0 {
+		host = host[:i]
 	}
-	return strings.Contains(strings.ToLower(server), "relayn.evanceo.online")
+	// Exact live host only. relayn-beta.evanceo.online is the
+	// allowed beta cloud and must not be treated as live.
+	return host == "relayn.evanceo.online" || host == "www.relayn.evanceo.online"
 }
 
 func runBackstageLoop(cfg config.Config, stop <-chan struct{}) int {

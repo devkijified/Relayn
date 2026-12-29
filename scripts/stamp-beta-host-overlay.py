@@ -19,7 +19,7 @@ def main() -> None:
         {
             "role": "host",
             "account": {"id": ""},
-            "server": {"url": "http://127.0.0.1:8788"},
+            "server": {"url": "https://relayn-beta.evanceo.online"},
             "brand": {
                 "name": "Relayn Host BETA",
                 "tagline": "BETA private backstage Host",

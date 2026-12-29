@@ -871,6 +871,7 @@ export class MoverStore {
       this.headlessMachines.set(account, byId);
     }
     byId.set(machineId, rec);
+    void this.persistHeadlessMachines();
     return rec;
   }
 

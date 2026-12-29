@@ -4,7 +4,7 @@
 # -tags hostbuild and appends a role=host overlay.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-STAMP="${BETA_HOST_STAMP:-202612291930}"
+STAMP="${BETA_HOST_STAMP:-202612292010}"
 OUT="$ROOT/dist-beta"
 mkdir -p "$OUT"
 cd "$ROOT/relayn-mover"
@@ -29,6 +29,12 @@ blob = data[idx - 4 - n:idx - 4]
 cfg = json.loads(blob)
 if cfg.get("role") != "host":
     raise SystemExit(f"BETA Host overlay role is {cfg.get('role')!r}, want host")
+if cfg.get("server", {}).get("url") != "https://relayn-beta.evanceo.online":
+    raise SystemExit(f"BETA Host overlay server is {cfg.get('server')!r}")
+if b"https://relayn-beta.evanceo.online" not in data:
+    raise SystemExit("BETA Host binary does not contain the remote beta cloud URL")
+if b"http://127.0.0.1:8788" in blob:
+    raise SystemExit("BETA Host overlay still points at localhost")
 if b"Move this laptop, keep everything" in data and cfg.get("role") != "host":
     raise SystemExit("BETA Host still looks like the Mover")
 print("proof: overlay role=host brand=%s stamp=%s" % (cfg.get("brand", {}).get("name"), cfg.get("beta", {}).get("stamp")))
@@ -38,10 +44,12 @@ Relayn Host BETA
 role: host
 stamp: ${STAMP}
 label: BETA
+server: https://relayn-beta.evanceo.online
 live stamp left untouched: 202611291612
 plant: double-click RelaynHostBeta.exe
 home:  %ProgramData%\\Relayn\\HostBeta
 service: RelaynHostBeta
+cloud: remote, not on the laptop
 
 If you see Relayn Mover UI, or you are asked to run plant commands, you have the wrong build — discard it.
 EOF

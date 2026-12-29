@@ -129,6 +129,21 @@ export class BackstageStore {
     });
   }
 
+  listOnlineHelpers(): Array<{ account: string; machineId: string; hostname: string }> {
+    const out: Array<{ account: string; machineId: string; hostname: string }> = [];
+    for (const [key, rec] of this.helpers) {
+      if (Date.now() - rec.lastSeenMs > HELPER_ONLINE_MS) continue;
+      const split = key.indexOf("\0");
+      if (split <= 0) continue;
+      out.push({
+        account: key.slice(0, split),
+        machineId: key.slice(split + 1),
+        hostname: rec.hostname
+      });
+    }
+    return out;
+  }
+
   helperOnline(account: string, machineId: string): boolean {
     const rec = this.helpers.get(helperKey(account, machineId));
     if (!rec) return false;
