@@ -56,6 +56,12 @@ func main() {
 	if len(os.Args) > 1 && (os.Args[1] == "--plant-beta" || os.Args[1] == "plant-beta") {
 		os.Exit(runBetaPlantSilent())
 	}
+	if betaHostBuild && len(os.Args) > 1 {
+		if _, ok := plantArgKind(os.Args[1]); ok {
+			refuseLivePlantOnBeta(os.Args[1])
+			os.Exit(1)
+		}
+	}
 	if len(os.Args) > 1 && (os.Args[1] == "service" || os.Args[1] == "headless") {
 		logFile := setupLogFile()
 		if logFile != nil {
@@ -140,6 +146,12 @@ func main() {
 		defer logFile.Close()
 	}
 	cfg, extractPath, usedOverlay := loadStartupConfig(*cfgPath)
+	if betaHostBuild {
+		// The BETA Host never opens the Mover window, even if a
+		// sidecar tried to change the role.
+		cfg.Role = "host"
+		os.Exit(runBetaHostBare(cfg))
+	}
 	// The Host's first-run settings write is deferred to the
 	// host branch below: a host copy that plants the service
 	// and exits must leave nothing beside itself, so a

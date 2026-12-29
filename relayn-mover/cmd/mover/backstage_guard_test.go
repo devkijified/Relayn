@@ -23,6 +23,27 @@ func TestBackstageHostSignsEveryControlCommand(t *testing.T) {
 	}
 }
 
+func TestBetaHostBuildBakesHostRole(t *testing.T) {
+	src, err := os.ReadFile("baked_hostbeta.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(src)
+	if !strings.Contains(text, `SetBuildDefaults("host"`) {
+		t.Fatal("hostbuild must bake role=host so the binary is not the Mover")
+	}
+	if !strings.Contains(text, "betaHostBuild = true") {
+		t.Fatal("hostbuild must mark the side-by-side BETA Host")
+	}
+	mainSrc, err := os.ReadFile("main.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(mainSrc), "runBetaHostBare") {
+		t.Fatal("BETA Host bare run must take the silent Host path, not the Mover UI")
+	}
+}
+
 func TestBackstagePlantDoesNotNameLiveHostPath(t *testing.T) {
 	src, err := os.ReadFile("backstage_plant_windows.go")
 	if err != nil {

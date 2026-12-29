@@ -36,6 +36,9 @@ func applyBackstageBetaConfig(cfg config.Config) config.Config {
 	if v := strings.TrimSpace(os.Getenv("RELAYN_SERVER_URL")); v != "" {
 		cfg.Server.URL = v
 	}
+	if cfg.Server.URL == "" || strings.Contains(cfg.Server.URL, "relayn-server.onrender.com") {
+		cfg.Server.URL = "http://127.0.0.1:8788"
+	}
 	if betaRefusesLive(cfg.Server.URL) {
 		log.Printf("BETA Host refuses the live cloud %s; set RELAYN_SERVER_URL to the beta server", cfg.Server.URL)
 		os.Exit(1)

@@ -2,7 +2,11 @@
 
 ## Laptop proof (do this first)
 
-The beta Host binary is `dist-beta/RelaynHostBeta.exe`, stamp `202612291811`, label BETA. It is not live stamp `202611291612`.
+The beta Host binary is `dist-beta/RelaynHostBeta.exe`, role `host`, stamp `202612291910`, label BETA. It is not live stamp `202611291612`.
+
+If you see Relayn Mover UI, you have the wrong binary — discard it.
+
+A Host build has no Selection / Progress window. Double-click plants the BETA service when elevated, or runs the silent backstage loop.
 
 Plant on KIJITECH or KING-MUYI from an elevated prompt. This writes only `%ProgramData%\Relayn\HostBeta` and service `RelaynHostBeta`. It does not replace `%ProgramData%\Relayn\Host\RelaynHost.exe`.
 
