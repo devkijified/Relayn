@@ -26,6 +26,8 @@ coverage/
 
 tmp/
 temp/
+beta-data/
+dist-beta/
 
 *.pid
 *.pid.lock

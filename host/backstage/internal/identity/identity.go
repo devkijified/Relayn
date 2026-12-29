@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 )
 
 type Machine struct {
@@ -59,7 +60,21 @@ func Load() (Machine, error) {
 	if m.AccountID == "" {
 		return m, fmt.Errorf("account id missing: set RELAYN_ACCOUNT_ID or place the Host config.json beside the plant")
 	}
+	// Env wins over Host config.json so a beta helper cannot be
+	// pulled back onto the live cloud by the planted Host config.
+	if v := os.Getenv("RELAYN_SERVER_URL"); v != "" {
+		m.ServerURL = v
+	}
+	if os.Getenv("RELAYN_BETA") == "1" || os.Getenv("RELAYN_BETA") == "true" {
+		if isLiveRelaynURL(m.ServerURL) {
+			return m, fmt.Errorf("RELAYN_BETA=1 refuses the live cloud %s; point RELAYN_SERVER_URL at the beta instance", m.ServerURL)
+		}
+	}
 	return m, nil
+}
+
+func isLiveRelaynURL(raw string) bool {
+	return strings.Contains(strings.ToLower(raw), "relayn.evanceo.online")
 }
 
 func candidateDirs() []string {

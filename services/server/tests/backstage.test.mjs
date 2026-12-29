@@ -36,6 +36,7 @@ function boot(port, extraEnv) {
       CORS_ORIGIN: "",
       MOVER_DATA_DIR: extraEnv.MOVER_DATA_DIR,
       MOVER_CONSOLE_KEY: CONSOLE_KEY,
+      RELAYN_BETA: "1",
       ...extraEnv
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -74,6 +75,11 @@ async function main() {
   const base = `http://127.0.0.1:${port}`;
   try {
     check("server health", await waitHealth(port));
+    const health = await (await fetch(`${base}/health`)).json();
+    check("beta health is labeled and not live", health.beta === true && health.service === "relayn-server-beta", JSON.stringify(health));
+    const betaPage = await fetch(`${base}/beta`);
+    const betaHtml = await betaPage.text();
+    check("beta landing refuses live replacement copy", betaPage.status === 200 && betaHtml.includes("not live Relayn"));
 
     const enroll = await fetch(`${base}/api/headless/enroll`, {
       method: "POST",
@@ -99,6 +105,7 @@ async function main() {
     const page = await fetch(`${base}/mover/console/backstage/${MID}?key=${CONSOLE_KEY}&accountId=${ACC}`);
     const html = await page.text();
     check("console serves the backstage viewer page", page.status === 200 && html.includes("Backstage session"));
+    check("viewer is labeled BETA", html.includes("BETA") && html.includes("does not replace live Relayn"));
     check("viewer maps touch to mouse", html.includes("touchstart") && html.includes("sendInput"));
     check("viewer never mentions view-input", !html.includes("view-input"));
     check("viewer stays off Default glass copy", html.includes("private desktop"));

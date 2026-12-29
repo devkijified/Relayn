@@ -172,20 +172,46 @@ await app.register(moverConsoleRoutes, {
 // console key gate; inert (404) unless MOVER_CONSOLE_KEY is set.
 await app.register(extConsoleRoutes, { licenseStore });
 
+const betaMode =
+  process.env.RELAYN_BETA === "1" || process.env.RELAYN_BETA === "true";
+
 app.get("/", async () => {
   return {
-    name: "Relayn Server",
+    name: betaMode ? "Relayn Server BETA" : "Relayn Server",
     version: "0.2.0",
-    status: "online"
+    status: "online",
+    beta: betaMode,
+    live: false
   };
 });
 
 app.get("/health", async () => {
   return {
     status: "ok",
-    service: "relayn-server",
+    service: betaMode ? "relayn-server-beta" : "relayn-server",
+    beta: betaMode,
     timestamp: new Date().toISOString()
   };
+});
+
+// Owner-facing beta landing. No secrets. This process is never the
+// live relayn.evanceo.online deploy; RELAYN_BETA only labels it.
+app.get("/beta", async (_request, reply) => {
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relayn Backstage BETA</title>
+<style>
+  body { font: 16px/1.45 system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+  code { background: #f3efe8; padding: 0.1rem 0.3rem; }
+</style></head>
+<body>
+<h1>Relayn Backstage BETA</h1>
+<p>This instance is a beta test surface. It is not live Relayn and it does not replace Host downloads or stamp 202611291612.</p>
+<p>Open the Viewer at <code>/mover/console/backstage/&lt;machineId&gt;?key=&lt;consoleKey&gt;&amp;accountId=&lt;accountId&gt;</code>.</p>
+<p>The current live Host binary does not poll <code>backstage-*</code>. A private session needs the separate <code>RelaynBackstage</code> helper pointed at <strong>this</strong> beta server, never at relayn.evanceo.online.</p>
+</body></html>`;
+  return reply.header("content-type", "text/html").send(html);
 });
 
 const shutdown = async (signal: string) => {

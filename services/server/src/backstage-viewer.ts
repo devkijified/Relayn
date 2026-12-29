@@ -13,7 +13,7 @@ export const BACKSTAGE_VIEWER_HTML = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Relayn Backstage</title>
+<title>Relayn Backstage BETA</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -36,11 +36,14 @@ export const BACKSTAGE_VIEWER_HTML = `<!doctype html>
     background: #2a221c; color: #f2ebe3; }
   button.primary { background: #3d5a40; border-color: #3d5a40; }
   .hint { padding: 0 12px 10px; flex: none; }
+  .beta { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px;
+    background: #6a4b16; color: #ffe7b0; font-size: 11px; letter-spacing: 0.04em; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Backstage session</h1>
+  <h1>Backstage session <span class="beta">BETA</span></h1>
+  <p class="meta">This Viewer talks only to the server that served this page. It does not replace live Relayn.</p>
   <p class="meta" id="who"></p>
   <p id="status">Opening the private session.</p>
 </header>

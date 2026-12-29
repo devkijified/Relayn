@@ -9,6 +9,7 @@
     "build:server": "pnpm --dir services/server build",
     "test:backstage": "node services/server/tests/backstage.test.mjs",
     "test:backstage-host": "cd host/backstage && go test ./...",
+    "beta:backstage": "bash scripts/beta-backstage-preview.sh",
     "start:customer": "pnpm --dir apps/customer start",
     "start:technician": "pnpm --dir apps/technician start"
   }
