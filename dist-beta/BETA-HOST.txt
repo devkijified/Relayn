@@ -1,0 +1,12 @@
+Relayn Host BETA
+role: host
+stamp: 202612292010
+label: BETA
+server: https://relayn-beta.evanceo.online
+live stamp left untouched: 202611291612
+plant: double-click RelaynHostBeta.exe
+home:  %ProgramData%\Relayn\HostBeta
+service: RelaynHostBeta
+cloud: remote, not on the laptop
+
+If you see Relayn Mover UI, or you are asked to run plant commands, you have the wrong build — discard it.

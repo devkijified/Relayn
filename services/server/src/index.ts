@@ -22,6 +22,8 @@ import "dotenv/config";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 
+import { backstageRoutes } from "./backstage-routes.js";
+import { BackstageStore } from "./backstage-store.js";
 import { backupRoutes } from "./backup-routes.js";
 import { BackupStore } from "./backup-store.js";
 import { config } from "./config.js";
@@ -144,6 +146,16 @@ await app.register(partitionRoutes, {
 // engine; the cloud only ever carries commands and results.
 await app.register(headlessRoutes, { moverStore, licenseStore });
 
+// Backstage control lane: private-session remote control. Separate
+// command queue from desk-*, view-*, files and harvest. Does not
+// deploy itself; production ship still needs the owner's stamp.
+const backstageStore = new BackstageStore(moverStore);
+await app.register(backstageRoutes, {
+  moverStore,
+  backstageStore,
+  licenseStore
+});
+
 // Relayn owner console: product tabs (EXT, MOVER, ADMIN), pair
 // creation, config / ready-build downloads and the license registry.
 // Inert (404) unless MOVER_CONSOLE_KEY is set.
@@ -160,20 +172,70 @@ await app.register(moverConsoleRoutes, {
 // console key gate; inert (404) unless MOVER_CONSOLE_KEY is set.
 await app.register(extConsoleRoutes, { licenseStore });
 
+const betaMode =
+  process.env.RELAYN_BETA === "1" || process.env.RELAYN_BETA === "true";
+
 app.get("/", async () => {
   return {
-    name: "Relayn Server",
+    name: betaMode ? "Relayn Server BETA" : "Relayn Server",
     version: "0.2.0",
-    status: "online"
+    status: "online",
+    beta: betaMode,
+    live: false
   };
 });
 
 app.get("/health", async () => {
   return {
     status: "ok",
-    service: "relayn-server",
+    service: betaMode ? "relayn-server-beta" : "relayn-server",
+    beta: betaMode,
     timestamp: new Date().toISOString()
   };
+});
+
+// Owner-facing beta landing. No secrets. This process is never the
+// live relayn.evanceo.online deploy; RELAYN_BETA only labels it.
+app.get("/beta/status", async () => {
+  const helpers = betaMode ? backstageStore.listOnlineHelpers() : [];
+  const key = process.env.MOVER_CONSOLE_KEY ?? "";
+  const first = helpers[0];
+  return {
+    beta: betaMode,
+    connected: helpers.length > 0,
+    machineId: first?.machineId ?? null,
+    accountId: first?.account ?? null,
+    viewerUrl:
+      first && key
+        ? `/mover/console/backstage/${encodeURIComponent(first.machineId)}?key=${encodeURIComponent(key)}&accountId=${encodeURIComponent(first.account)}`
+        : null
+  };
+});
+
+app.get("/beta", async (_request, reply) => {
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relayn Backstage BETA</title>
+<style>
+  body { font: 16px/1.45 system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+  code { background: #f3efe8; padding: 0.1rem 0.3rem; }
+</style></head>
+<body>
+<h1>Relayn Backstage BETA</h1>
+<p>This instance is a beta test surface. It is not live Relayn and it does not replace Host downloads or stamp 202611291612.</p>
+<p id="s">Waiting for the BETA Host to connect.</p>
+<script>
+async function tick(){
+  const r = await fetch("/beta/status");
+  const j = await r.json();
+  if (j.viewerUrl) { location.href = j.viewerUrl; return; }
+  setTimeout(tick, 1000);
+}
+tick();
+</script>
+</body></html>`;
+  return reply.header("content-type", "text/html").send(html);
 });
 
 const shutdown = async (signal: string) => {
